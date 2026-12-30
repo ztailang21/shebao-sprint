@@ -1459,12 +1459,101 @@ html.is-embedded .q-list { max-height: 540px; }
 .pace-tag {
   font-size: 11px;
   font-family: var(--mono);
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: var(--subtle);
   color: var(--muted);
   font-weight: 700;
+  white-space: nowrap;
+  flex: none;
 }
+
+.focus-board {
+  margin-top: 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--crimson-line);
+  border-left: 5px solid var(--crimson);
+  border-radius: 13px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.focus-board-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.focus-board-head h2 { font-size: 16.5px; color: var(--crimson); }
+.focus-group { margin-bottom: 11px; }
+.focus-group:last-child { margin-bottom: 0; }
+.focus-group-label {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.focus-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.focus-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12.8px;
+  font-weight: 600;
+  border: 1px solid var(--line-strong);
+  background: var(--subtle);
+  color: var(--ink);
+  transition: transform .1s, border-color .15s, background .15s;
+}
+.focus-pill:hover { transform: translateY(-1px); border-color: var(--navy); background: var(--navy-wash); }
+.focus-pill.is-theory {
+  background: var(--crimson-wash);
+  border-color: var(--crimson-line);
+  color: var(--crimson);
+}
+.focus-pill.is-core {
+  background: var(--amber-wash);
+  border-color: var(--amber-line);
+  color: var(--amber);
+}
+.focus-pill.is-calc {
+  background: var(--navy-wash);
+  border-color: var(--navy-line);
+  color: var(--navy);
+}
+.focus-pill.is-done {
+  background: var(--green-wash);
+  border-color: var(--green-line);
+  color: var(--green);
+}
+.focus-pill code {
+  font-family: var(--mono);
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.sb-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+  flex: none;
+}
+.sb-tag-theory { background: var(--crimson); color: #fff; }
+.sb-tag-core { background: var(--amber-wash); color: var(--amber); border: 1px solid var(--amber-line); }
+.q-nav-item.is-dimmed { opacity: .52; }
+.q-nav-item.is-dimmed:hover { opacity: .9; }
 .pace-card.is-active .pace-tag {
   background: var(--navy);
   color: #fff;

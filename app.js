@@ -17,24 +17,24 @@
 
   const PACE_CONFIG = {
     '1day': {
-      label: '🎯 老师划重点攻坚（推荐）',
-      target: '16 靶心单元 + 2 计算',
-      hours: '1天冲80 / 2天冲90+',
-      desc: '紧扣群内重点：产生发展一章（含经济学理论）+ 养老保障一章（含经济理论与财务基础）+ 两道必考计算。自动过滤非重点章节，火力全开！',
+      label: '🎯 老师划重点攻坚',
+      target: '16 重点 + 2 计算',
+      hours: '1天冲80',
+      desc: '紧扣群内重点：产生发展一章（含经济学理论）+ 养老保障一章（含经济理论与财务基础）+ 两道必考计算。自动过滤非重点章节！',
       onlyCore: true
     },
     '2day': {
-      label: '全量 24 单元稳健通关',
-      target: '防冷门全覆盖',
-      hours: '约 2 天（13–15h）',
+      label: '全量 24 单元兜底',
+      target: '全 24 单元',
+      hours: '约 2 天',
       desc: '在吃透 16 个老师划重点单元基础上，补齐医疗/生育/工伤/失业与基金投资管理等剩余 8 单元，彻底杜绝偏题失分。',
       onlyCore: false
     },
     '3day': {
-      label: '🧠 经济学理论 + 财务基础专攻',
-      target: '7 大硬核理论单元',
-      hours: '约 2.5 小时速刷',
-      desc: '直击老师原话点名的硬骨头：新历史学派/凯恩斯/庇古/新自由/第三条道路 + 现收/基金/NDC/艾伦条件 + 退休三市场 + 费尔德斯坦/巴罗/增长五学派！',
+      label: '🧠 理论 + 财务专攻',
+      target: '7 大硬核单元',
+      hours: '约 2.5h',
+      desc: '直击老师点名的硬骨头：新历史学派/凯恩斯/庇古/新自由/第三条道路 + 现收/基金/NDC/艾伦条件 + 退休三市场 + 费尔德斯坦/巴罗/增长五学派！',
       onlyCore: false,
       onlyTheory: true
     }
@@ -482,6 +482,38 @@
         `).join('')}
       </div>
 
+      <section class="focus-board" aria-label="老师群内划重点直达清单">
+        <div class="focus-board-head">
+          <h2>🎯 老师群内划重点 · 直达清单（点任意一项直接开背）</h2>
+          <span class="muted" style="font-size:12.5px">原话：产生发展一章（经济学理论）+ 养老保障一章（经济理论、财务基础）+ 必选计算</span>
+        </div>
+        <div class="focus-group">
+          <div class="focus-group-label">🧠 一级超重点 · 经济学理论与财务基础（7 单元，大题重灾区）</div>
+          <div class="focus-pills">
+            ${UNITS.filter(u => u.isTheoryFinance).map(u => {
+              const done = getItem(u.id).status === 'mastered';
+              return `<button type="button" class="focus-pill ${done ? 'is-done' : 'is-theory'}" data-jump-unit="${u.id}"><code>${esc(u.code)}</code>${done ? '✓ ' : ''}${esc(u.title)}</button>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="focus-group">
+          <div class="focus-group-label">🎯 二级必背重点 · 产生发展与养老保障主体（9 单元）</div>
+          <div class="focus-pills">
+            ${UNITS.filter(u => u.tier === 'core' && !u.isTheoryFinance).map(u => {
+              const done = getItem(u.id).status === 'mastered';
+              return `<button type="button" class="focus-pill ${done ? 'is-done' : 'is-core'}" data-jump-unit="${u.id}"><code>${esc(u.code)}</code>${done ? '✓ ' : ''}${esc(u.title)}</button>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="focus-group">
+          <div class="focus-group-label">🧮 两道必选计算大题（无论怎么改数都要稳拿满分）</div>
+          <div class="focus-pills">
+            <button type="button" class="focus-pill ${state.labs.pensionLevels.length ? 'is-done' : 'is-calc'}" data-jump-lab="pension"><code>必选1</code>${state.labs.pensionLevels.length ? '✓ ' : ''}养老金计算通法（郭先生 + 4档变式）</button>
+            <button type="button" class="focus-pill ${state.labs.medicalLevels.length ? 'is-done' : 'is-calc'}" data-jump-lab="medical"><code>必选2</code>${state.labs.medicalLevels.length ? '✓ ' : ''}医保住院自费通法（小王 + 5档变式）</button>
+          </div>
+        </div>
+      </section>
+
       <div class="section-title-row">
         <h2>📚 5 大去重知识模块（共 24 母单元，覆盖全部 66 道原题）</h2>
         <span class="muted">学完每个模块立刻点「本模块闪卡」做 5 分钟主动提取</span>
@@ -556,6 +588,14 @@
         renderRouteView();
       });
     });
+    root.querySelectorAll('[data-jump-unit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        switchView('study', { studyId: btn.dataset.jumpUnit, moduleFilter: 0, studyFilter: 'core' });
+      });
+    });
+    root.querySelectorAll('[data-jump-lab]').forEach(btn => {
+      btn.addEventListener('click', () => switchView('lab', { labTab: btn.dataset.jumpLab }));
+    });
     root.querySelectorAll('[data-open-mod]').forEach(btn => {
       btn.addEventListener('click', () => {
         const mid = Number(btn.dataset.openMod);
@@ -626,12 +666,18 @@
             listHtml += `<div class="q-group-label">${esc(m.code)} · ${esc(m.title)}</div>`;
           }
           const it = getItem(u.id);
+          const tagHtml = u.isTheoryFinance
+            ? '<span class="sb-tag sb-tag-theory">理论/财务</span>'
+            : u.tier === 'core'
+            ? '<span class="sb-tag sb-tag-core">重点</span>'
+            : '';
+          const dimmed = u.tier !== 'core' && ui.studyFilter === 'all' ? 'is-dimmed' : '';
           listHtml += `
-            <button type="button" class="q-nav-item ${u.id === curU.id ? 'is-current' : ''}" data-pick-u="${u.id}">
+            <button type="button" class="q-nav-item ${u.id === curU.id ? 'is-current' : ''} ${dimmed}" data-pick-u="${u.id}">
               <span class="status-dot s-${it.status}" aria-hidden="true"></span>
               <span class="q-nav-num">${esc(u.code)}</span>
               <span class="q-nav-snippet">${esc(u.title)}</span>
-              ${u.tier === 'core' ? '<span title="核心保底" style="font-size:11px">🔥</span>' : ''}
+              ${tagHtml}
               ${it.star ? '<span class="star-mini">★</span>' : ''}
             </button>
           `;
@@ -652,13 +698,14 @@
           `;
         }
         const firstT = r.targets[0];
+        const isFocusRev = r.targets.some(t => t.type === 'lab' || (BY_ID.get(t.unitId)?.tier === 'core'));
         const badges = r.targets.map(t =>
           t.type === 'lab'
             ? `<span class="rev-target is-lab">🧮 计算教室</span>`
             : `<span class="rev-target">${esc(t.code)}</span>`
-        ).join(' ');
+        ).join(' ') + (isFocusRev ? ' <span class="sb-tag sb-tag-core">重点</span>' : '');
         return `
-          <button type="button" class="rev-item" data-rev-type="${firstT.type}" data-rev-target="${firstT.type === 'lab' ? firstT.lab : firstT.unitId}">
+          <button type="button" class="rev-item ${isFocusRev ? '' : 'is-del'}" data-rev-type="${firstT.type}" data-rev-target="${firstT.type === 'lab' ? firstT.lab : firstT.unitId}">
             <div class="rev-top"><strong>原题 ${esc(r.num)}</strong><span>${badges}</span></div>
             <span class="q-nav-snippet" style="max-width:100%">${esc(r.question)}</span>
           </button>
