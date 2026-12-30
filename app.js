@@ -22,6 +22,7 @@
     return {
       pace: '1day', // '1day' (老师重点16) | '3day' (理论财务7) | '2day' (全量24)
       focusSyncV3: true,
+      uiCleanV4: true,
       progress: {},
       labs: { pensionLevels: [], medicalLevels: [], aaron: false },
       prefs: { showSubqs: false, autoCloze: false },
@@ -49,6 +50,10 @@
       if (!merged.focusSyncV3) {
         merged.pace = '1day';
         merged.focusSyncV3 = true;
+      }
+      if (!merged.uiCleanV4) {
+        merged.prefs.showSubqs = false;
+        merged.uiCleanV4 = true;
       }
       return merged;
     } catch {
@@ -140,6 +145,7 @@
     studySearch: '',
     clozeOn: Boolean(state.prefs.autoCloze),
     answerExpanded: true,
+    focusMode: false,
     mobileSidebarCollapsed: true,
     // Flashcards
     flashPool: 'due',
@@ -546,7 +552,7 @@
           const it = getItem(u.id);
           const mark = u.isTheoryFinance
             ? '<span class="sb-mark sb-mark-theory">理论</span>'
-            : u.tier === 'core'
+            : (u.tier === 'core' && ui.studyFilter === 'all')
             ? '<span class="sb-mark sb-mark-core">重点</span>'
             : '';
           const dim = u.tier !== 'core' && ui.studyFilter === 'all' ? 'is-dim' : '';
@@ -595,7 +601,7 @@
 
     const root = document.getElementById('view-study');
     root.innerHTML = `
-      <div class="study-layout">
+      <div class="study-layout ${ui.focusMode ? 'is-focus' : ''}">
         <aside class="surface study-sidebar ${ui.mobileSidebarCollapsed ? 'is-collapsed' : ''}" aria-label="单元目录">
           <div style="display:flex;align-items:center;justify-content:space-between">
             <div class="seg" style="width:100%;display:grid;grid-template-columns:1fr 1fr">
@@ -623,22 +629,25 @@
         <article class="surface study-canvas">
           <div class="doc-topbar">
             <div class="row-inline">
+              <button type="button" class="btn btn-ghost desktop-only" id="btn-focus-mode" title="快捷键 F 切换纯阅读专注模式" style="min-height:30px;padding:3px 9px;font-size:12.5px">
+                ${ui.focusMode ? '☰ 显示目录' : '◧ 专注阅读'}
+              </button>
               <span class="badge badge-code">${esc(curU.code)}</span>
               <span class="muted" style="font-size:13px">${esc(curMod.code)} · ${esc(curMod.title)}</span>
-              ${curU.isTheoryFinance ? '<span class="badge badge-theory">老师重点 · 理论/财务</span>' : curU.tier === 'core' ? '<span class="badge badge-focus">老师重点</span>' : '<span class="badge badge-muted">非重点兜底</span>'}
+              ${curU.isTheoryFinance ? '<span class="badge badge-focus">老师重点 · 理论/财务</span>' : curU.tier === 'core' ? '<span class="badge badge-focus">老师重点</span>' : '<span class="badge badge-muted">非重点兜底</span>'}
             </div>
             <div class="row-inline">
               <button type="button" class="btn ${ui.clozeOn ? 'btn-primary' : ''}" id="btn-cloze" title="快捷键 C">
                 ${ui.clozeOn ? '遮罩背诵：开' : '遮罩背诵'}
               </button>
-              <button type="button" class="btn btn-ghost" id="btn-star">${curRec.star ? '★ 已标重点' : '☆ 收藏'}</button>
+              <button type="button" class="btn btn-ghost" id="btn-star">${curRec.star ? '★ 已收藏' : '☆ 收藏'}</button>
             </div>
           </div>
 
           <h1 class="doc-title">${esc(curU.title)}</h1>
 
           <details class="covers-disclosure" ${state.prefs.showSubqs ? 'open' : ''}>
-            <summary>涵盖 ${curU.subQuestions.length} 道原题（原题号：${curU.covers.join('、')}）· 点击查看原题干</summary>
+            <summary>涵盖 ${curU.subQuestions.length} 道原题（原题号：${curU.covers.join('、')}）· 展开核对原题干</summary>
             <ul class="covers-ul">
               ${curU.subQuestions.map(sq => `<li><strong>题 ${esc(sq.num)}：</strong>${esc(sq.question)}</li>`).join('')}
             </ul>
@@ -649,7 +658,7 @@
               <h3>一句话打通本质</h3>
               <p>${esc(curU.tldr)}</p>
             </div>
-            <div class="takeaway-col">
+            <div class="takeaway-col takeaway-col-right">
               <h3>考场记忆口诀</h3>
               <p><strong>${esc(curU.mnemonic)}</strong></p>
             </div>
@@ -664,7 +673,7 @@
 
           <section class="doc-section">
             <div class="doc-section-head">
-              <h3>规范考场答案 ${ui.clozeOn ? '<span class="muted" style="font-weight:400;font-size:12.5px">（点击暗块逐个揭晓）</span>' : ''}</h3>
+              <h3>规范考场答案 ${ui.clozeOn ? '<span class="muted" style="font-weight:400;font-size:12.5px">（点击色块逐个揭晓）</span>' : ''}</h3>
               <div class="row-inline">
                 ${ui.clozeOn ? `
                   <button type="button" class="btn btn-ghost" id="btn-reveal-all" style="min-height:28px;padding:2px 8px;font-size:12.5px">全部揭晓</button>
@@ -681,7 +690,7 @@
 
           <section class="doc-section">
             <div class="doc-section-head">
-              <h3>采分点自测（合上答案口述，答中几条勾几条）</h3>
+              <h3>采分点自测</h3>
               <span class="badge ${rubricPass ? 'badge-ok' : 'badge-muted'}">命中 ${rubricHit} / ${rubricTotal}</span>
             </div>
             <div class="rubric-list">
@@ -691,10 +700,10 @@
               }).join('')}
             </div>
 
-            <div class="mt-md">
-              <label class="field-label muted" for="study-note-input">个人速记便签（自动保存）</label>
-              <textarea id="study-note-input" class="note-area" placeholder="记下你自己的顺口溜或课堂补充...">${esc(curRec.note)}</textarea>
-            </div>
+            <details class="note-disclosure" ${curRec.note.trim() ? 'open' : ''}>
+              <summary>${curRec.note.trim() ? '个人速记便签（已记录）' : '添加个人速记便签'}</summary>
+              <textarea id="study-note-input" class="note-area" placeholder="记下你自己的顺口溜或课堂补充（自动保存）...">${esc(curRec.note)}</textarea>
+            </details>
           </section>
 
           <div class="doc-footer">
@@ -718,6 +727,7 @@
       if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
     });
     root.querySelector('#toggle-sidebar-btn')?.addEventListener('click', () => { ui.mobileSidebarCollapsed = !ui.mobileSidebarCollapsed; renderStudyView(); });
+    root.querySelector('#btn-focus-mode')?.addEventListener('click', () => { ui.focusMode = !ui.focusMode; renderStudyView(); notifyParentHeight(); });
     root.querySelectorAll('[data-sb-mode]').forEach(btn => btn.addEventListener('click', () => { ui.sidebarMode = btn.dataset.sbMode; renderStudyView(); }));
     root.querySelectorAll('[data-filter]').forEach(btn => btn.addEventListener('click', () => { ui.studyFilter = btn.dataset.filter; renderStudyView(); }));
     root.querySelectorAll('[data-pick-u]').forEach(btn => btn.addEventListener('click', () => {
@@ -1567,6 +1577,7 @@
       if (syncDialog.open || settingsDialog.open) return;
       if (ui.view === 'study') {
         if (e.key === 'c' || e.key === 'C') { e.preventDefault(); ui.clozeOn = !ui.clozeOn; renderStudyView(); }
+        else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); ui.focusMode = !ui.focusMode; renderStudyView(); notifyParentHeight(); }
         else if (e.key === 'ArrowRight') document.getElementById('btn-next-u')?.click();
         else if (e.key === 'ArrowLeft') document.getElementById('btn-prev-u')?.click();
         else if (e.key === '/') { e.preventDefault(); document.getElementById('study-search-input')?.focus(); }
