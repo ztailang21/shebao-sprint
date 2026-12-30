@@ -363,6 +363,27 @@
     showToast('番茄钟已重置为 25:00');
   }
 
+  const IS_EMBEDDED = document.documentElement.classList.contains('is-embedded');
+
+  function notifyParentHeight() {
+    if (!IS_EMBEDDED || window.parent === window) return;
+    requestAnimationFrame(() => {
+      const body = document.body;
+      const h = Math.max(body ? body.scrollHeight : 0, document.documentElement.scrollHeight);
+      try {
+        window.parent.postMessage({ type: 'p268-embed-height', height: Math.ceil(h) }, '*');
+      } catch {}
+    });
+  }
+
+  function scrollToTopClean(smooth = false) {
+    if (IS_EMBEDDED && window.parent !== window) {
+      try { window.parent.postMessage({ type: 'p268-scroll-top' }, '*'); } catch {}
+    } else {
+      window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'instant' });
+    }
+  }
+
   // ---------------- View Router ----------------
   function switchView(view, opts = {}) {
     ui.view = view;
@@ -393,7 +414,7 @@
     });
 
     renderCurrentView();
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    scrollToTopClean(false);
   }
 
   function renderCurrentView() {
@@ -403,6 +424,7 @@
     else if (ui.view === 'lab') renderLabView();
     else if (ui.view === 'flash') renderFlashView();
     else if (ui.view === 'cheat') renderCheatView();
+    notifyParentHeight();
   }
 
   // ================= VIEW 1: ROUTE =================
@@ -828,7 +850,7 @@
         ui.answerExpanded = true;
         ui.mobileSidebarCollapsed = true;
         renderStudyView();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        scrollToTopClean(true);
       });
     });
     root.querySelectorAll('[data-rev-target]').forEach(btn => {
@@ -1937,8 +1959,27 @@
 
     if (syncKey && location.protocol.startsWith('http')) pullCloudSync(true);
     else if (!location.protocol.startsWith('http')) setSyncUI('local', '离线模式');
+
+    if (IS_EMBEDDED) {
+      window.addEventListener('message', e => {
+        if (e.data && e.data.type === 'p268-theme' && (e.data.theme === 'dark' || e.data.theme === 'light')) {
+          applyTheme(e.data.theme);
+        } else if (e.data && e.data.type === 'p268-ping-height') {
+          notifyParentHeight();
+        }
+      });
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => notifyParentHeight());
+        ro.observe(document.body);
+      }
+      document.addEventListener('toggle', () => notifyParentHeight(), true);
+      window.addEventListener('load', () => notifyParentHeight());
+      setTimeout(notifyParentHeight, 120);
+      setTimeout(notifyParentHeight, 500);
+    }
   }
 
   wireGlobalEvents();
   renderRouteView();
+  notifyParentHeight();
 })();

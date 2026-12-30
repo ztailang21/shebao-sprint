@@ -1405,9 +1405,28 @@ mark.cloze {
 }
 
 /* ========== v2 Additions: Embed mode, Pace switcher, Master Units, Calc Guide ========== */
-html.is-embedded .portal-pill { display: none !important; }
-html.is-embedded .header-inner { min-height: 52px; padding-block: 5px; }
-html.is-embedded .app-main { padding-block: 14px 28px; }
+html.is-embedded,
+html.is-embedded body {
+  background: transparent;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: hidden;
+}
+html.is-embedded .portal-pill,
+html.is-embedded .site-footer { display: none !important; }
+html.is-embedded .site-header {
+  position: static;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+html.is-embedded .header-inner { min-height: 52px; padding-block: 6px; padding-inline: 16px; }
+html.is-embedded .mode-bar-inner { padding-inline: 12px; }
+html.is-embedded .app-main { padding-block: 0 20px; padding-inline: 0; max-width: none; }
+html.is-embedded .study-sidebar { position: static; max-height: none; }
+html.is-embedded .q-list { max-height: 540px; }
 
 .pace-bar {
   display: grid;
