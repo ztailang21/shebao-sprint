@@ -3,13 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="社会保障学 66 道复习题一日通关冲刺台：7 大逻辑关卡、关键词遮罩背诵、采分点自测、交互式养老金与医保计算沙盘、考前30分钟总表。">
+  <meta name="description" content="社会保障学高效备考台：66道复习题去重整合为24个零重复母单元，配1/2/3天学习节奏、关键词遮罩背诵、养老金与医保万能计算通法教室、考前30分钟总表。">
   <meta name="theme-color" content="#f6f4ef">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b365d'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-size='34' font-weight='700' font-family='sans-serif'%3E%E7%A4%BE%3C/text%3E%3C/svg%3E">
-  <title>社会保障学 · 一日通关冲刺台</title>
+  <title>社会保障学 · 24母单元高效冲刺台</title>
   <script>
     (() => {
       try {
+        if (window.self !== window.top || location.search.includes('embed=1')) {
+          document.documentElement.classList.add('is-embedded');
+        }
         const t = localStorage.getItem('shebao-theme');
         if (t === 'dark' || t === 'light') {
           document.documentElement.dataset.theme = t;
@@ -32,11 +35,11 @@
         <a class="brand" href="#route" id="brand-home">
           <span class="brand-mark" aria-hidden="true">社</span>
           <span class="brand-text">
-            <strong>社会保障学 · 一日通关台</strong>
-            <span>66 题降维拆解 · 8 小时闭环学会</span>
+            <strong>社会保障学 · 精编冲刺台</strong>
+            <span>66 题去重 → 24 母单元 + 2 套计算通法</span>
           </span>
         </a>
-        <a class="portal-pill" href="https://268910.xyz/" target="_blank" rel="noopener" title="返回个人学习导航站">268910.xyz ↗</a>
+        <a class="portal-pill" href="https://268910.xyz/" target="_blank" rel="noopener" title="返回个人中枢站">268910.xyz ↗</a>
       </div>
 
       <div class="header-actions">
@@ -62,16 +65,16 @@
     <nav class="mode-bar" aria-label="学习模式导航">
       <div class="container mode-bar-inner" id="mode-tabs">
         <button type="button" class="mode-tab is-active" data-view="route" aria-current="page">
-          <span class="tab-ic" aria-hidden="true">🗺</span>一日通关路线
+          <span class="tab-ic" aria-hidden="true">🗺</span>备考路线
         </button>
         <button type="button" class="mode-tab" data-view="study">
-          <span class="tab-ic" aria-hidden="true">📖</span>逐关精学与背诵
-        </button>
-        <button type="button" class="mode-tab" data-view="flash">
-          <span class="tab-ic" aria-hidden="true">⚡</span>极速闪卡<span class="tab-pill" id="flash-due-pill">66</span>
+          <span class="tab-ic" aria-hidden="true">📖</span>24 母单元精学
         </button>
         <button type="button" class="mode-tab" data-view="lab">
-          <span class="tab-ic" aria-hidden="true">🧮</span>必考计算沙盘
+          <span class="tab-ic" aria-hidden="true">🧮</span>计算通法教室
+        </button>
+        <button type="button" class="mode-tab" data-view="flash">
+          <span class="tab-ic" aria-hidden="true">⚡</span>极速闪卡<span class="tab-pill" id="flash-due-pill">24</span>
         </button>
         <button type="button" class="mode-tab" data-view="cheat">
           <span class="tab-ic" aria-hidden="true">📋</span>考前30分钟总表
@@ -81,25 +84,16 @@
   </header>
 
   <main class="container app-main" id="app-main" tabindex="-1">
-    <!-- VIEW 1: 一日通关路线 -->
     <section id="view-route" class="view-section"></section>
-
-    <!-- VIEW 2: 逐关精学与背诵 -->
     <section id="view-study" class="view-section" hidden></section>
-
-    <!-- VIEW 3: 极速闪卡 -->
-    <section id="view-flash" class="view-section" hidden></section>
-
-    <!-- VIEW 4: 必考计算沙盘 -->
     <section id="view-lab" class="view-section" hidden></section>
-
-    <!-- VIEW 5: 考前30分钟总表 -->
+    <section id="view-flash" class="view-section" hidden></section>
     <section id="view-cheat" class="view-section" hidden></section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>社会保障学一日通关冲刺台 · 覆盖原件全部 72 题 + 2 道必选题</span>
+      <span>社会保障学精编冲刺台 · 66 道原题 100% 映射为 24 个零重复母单元 + 2 套计算通法</span>
       <span id="footer-status">进度自动保存于当前浏览器</span>
     </div>
   </footer>
@@ -111,8 +105,8 @@
       <form method="dialog"><button type="submit" class="icon-btn" aria-label="关闭">×</button></form>
     </div>
     <div class="modal-body">
-      <p class="muted">设置一个 3–48 位字母/数字同步码，即可在电脑、手机与 iPad 间实时同步已吃透进度、模糊错题、采分点勾选和个人速记。</p>
-      <label class="field-label" for="sync-key-input">同步码（建议用个人专属暗号）</label>
+      <p class="muted">设置 3–48 位字母/数字同步码，即可在电脑、手机、iPad 间实时同步 24 单元进度、采分点勾选、计算闯关和速记笔记。</p>
+      <label class="field-label" for="sync-key-input">同步码（个人专属暗号）</label>
       <div class="inline-row">
         <input type="text" id="sync-key-input" class="input" placeholder="例如：shebao-2026-myname" autocomplete="off" spellcheck="false">
         <button type="button" class="btn btn-primary" id="sync-connect-btn">连接同步</button>
@@ -134,18 +128,18 @@
     <div class="modal-body">
       <div class="setting-row">
         <div>
-          <strong>纯答案精简视图</strong>
-          <p class="muted">开启后精学页默认折叠原题题干，直奔秒懂、口诀与满分答案。</p>
+          <strong>默认展开「本单元覆盖原题」列表</strong>
+          <p class="muted">关闭后精学页更清爽，直奔秒懂、口诀与满分答案。</p>
         </div>
         <label class="switch">
-          <input type="checkbox" id="pref-hide-question">
+          <input type="checkbox" id="pref-show-subqs">
           <span class="slider"></span>
         </label>
       </div>
       <div class="setting-row">
         <div>
-          <strong>默认开启“遮罩背诵模式”</strong>
-          <p class="muted">切到新题时自动隐藏所有采分关键词，强迫主动回忆。</p>
+          <strong>默认开启「遮罩背诵模式」</strong>
+          <p class="muted">切到新单元时自动遮住采分关键词，强迫主动回忆。</p>
         </div>
         <label class="switch">
           <input type="checkbox" id="pref-auto-cloze">
