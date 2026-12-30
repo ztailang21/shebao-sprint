@@ -17,32 +17,33 @@
 
   const PACE_CONFIG = {
     '1day': {
-      label: '1 天极限保底',
-      target: '目标 60–70 分',
-      hours: '约 7–8 小时',
-      desc: '只锁 14 个核心高权重母单元（直接覆盖 41/66 原题）+ 2 套必考计算通法，弃细保主，先把及格和 70 分底盘焊死。',
+      label: '🎯 老师划重点攻坚（推荐）',
+      target: '16 靶心单元 + 2 计算',
+      hours: '1天冲80 / 2天冲90+',
+      desc: '紧扣群内重点：产生发展一章（含经济学理论）+ 养老保障一章（含经济理论与财务基础）+ 两道必考计算。自动过滤非重点章节，火力全开！',
       onlyCore: true
     },
     '2day': {
-      label: '2 天稳健通关（推荐）',
-      target: '目标 75–85 分',
-      hours: 'Day1 8h + Day2 5h',
-      desc: 'Day 1 打通全部 24 单元 + 计算 Lv1–Lv3；睡一觉巩固记忆；Day 2 用遮罩背诵与闪卡把模糊点彻底清零，考场提笔就有。',
+      label: '全量 24 单元稳健通关',
+      target: '防冷门全覆盖',
+      hours: '约 2 天（13–15h）',
+      desc: '在吃透 16 个老师划重点单元基础上，补齐医疗/生育/工伤/失业与基金投资管理等剩余 8 单元，彻底杜绝偏题失分。',
       onlyCore: false
     },
     '3day': {
-      label: '3 天高分冲刺',
-      target: '目标 88–95+ 分',
-      hours: '约 18–20 小时',
-      desc: '全 24 单元采分点 100% 闭卷勾选 + 计算全变式 Lv1–Lv5 零失误 + 政策文号、年份、大师理论精准输出。',
-      onlyCore: false
+      label: '🧠 经济学理论 + 财务基础专攻',
+      target: '7 大硬核理论单元',
+      hours: '约 2.5 小时速刷',
+      desc: '直击老师原话点名的硬骨头：新历史学派/凯恩斯/庇古/新自由/第三条道路 + 现收/基金/NDC/艾伦条件 + 退休三市场 + 费尔德斯坦/巴罗/增长五学派！',
+      onlyCore: false,
+      onlyTheory: true
     }
   };
 
   // ---------------- State & Persistence ----------------
   function defaultState() {
     return {
-      pace: '2day',
+      pace: '1day',
       progress: {},
       labs: { pensionLevels: [], medicalLevels: [], aaron: false },
       prefs: { showSubqs: true, autoCloze: false },
@@ -56,7 +57,7 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultState();
       const parsed = JSON.parse(raw);
-      return {
+      const merged = {
         ...defaultState(),
         ...parsed,
         progress: parsed.progress || {},
@@ -67,6 +68,11 @@
         },
         prefs: { showSubqs: true, autoCloze: false, ...(parsed.prefs || {}) }
       };
+      if (!merged.focusSyncV3) {
+        merged.pace = '1day';
+        merged.focusSyncV3 = true;
+      }
+      return merged;
     } catch {
       return defaultState();
     }
@@ -191,7 +197,9 @@
   }
 
   function activePoolUnits() {
-    return state.pace === '1day' ? UNITS.filter(u => u.tier === 'core') : UNITS;
+    if (state.pace === '1day') return UNITS.filter(u => u.tier === 'core');
+    if (state.pace === '3day') return UNITS.filter(u => u.isTheoryFinance);
+    return UNITS;
   }
 
   function calcStats() {
@@ -210,7 +218,11 @@
     const modStats = new Map();
     for (const m of MODULES) {
       const mus = UNITS.filter(u => u.module === m.id);
-      const scoped = state.pace === '1day' ? mus.filter(u => u.tier === 'core') : mus;
+      const scoped = state.pace === '1day'
+        ? mus.filter(u => u.tier === 'core')
+        : state.pace === '3day'
+        ? mus.filter(u => u.isTheoryFinance)
+        : mus;
       const done = scoped.filter(u => getItem(u.id).status === 'mastered').length;
       const fz = scoped.filter(u => getItem(u.id).status === 'fuzzy').length;
       modStats.set(m.id, {
@@ -218,7 +230,7 @@
         totalScoped: scoped.length,
         done,
         fuzzy: fz,
-        pct: scoped.length ? Math.round((done / scoped.length) * 100) : 100
+        pct: scoped.length ? Math.round((done / scoped.length) * 100) : 0
       });
     }
     const calcDone = (state.labs.pensionLevels.length > 0 ? 1 : 0) + (state.labs.medicalLevels.length > 0 ? 1 : 0);
@@ -236,7 +248,10 @@
   }
 
   function nextUnmasteredId(moduleId = 0) {
-    let list = moduleId ? UNITS.filter(u => u.module === moduleId) : activePoolUnits();
+    let list = moduleId
+      ? activePoolUnits().filter(u => u.module === moduleId)
+      : activePoolUnits();
+    if (list.length === 0 && moduleId) list = UNITS.filter(u => u.module === moduleId);
     if (list.length === 0) list = UNITS;
     const fuzzy = list.find(u => getItem(u.id).status === 'fuzzy');
     if (fuzzy) return fuzzy.id;
@@ -402,10 +417,10 @@
     root.innerHTML = `
       <section class="route-hero">
         <div>
-          <p class="hero-kicker">66 题 → 24 个零重复母单元 · 砍掉 63% 重复背诵量</p>
-          <h1>按真实记忆规律，高效拿下社会保障学</h1>
+          <p class="hero-kicker">🎯 群内考前划重点已同步 · 16 靶心母单元 + 2 套必考计算</p>
+          <h1>精准锁定老师重点：产生发展 + 养老保障与财务理论</h1>
           <p class="hero-desc">
-            已把原复习范围中大量重复、换壳的 66 道题彻底去重合并为 <strong>24 个母知识单元</strong>（保留原题号 1–72 随时反查），并把两道必考计算升级为 <strong>「4–5 档变式通法教室」</strong>，考场就算改数改条件也能照公式稳拿满分。
+            <strong>核心靶心：</strong>①<strong>产生发展一章</strong>及经济学理论（<code>U01/U03/U04/U05</code>）；②<strong>养老保障一章</strong>、经济理论与<strong>财务基础</strong>（<code>U06/U09–U19</code>）；③两道必考计算大题。砍掉非重点章节后，1 天集中 8 小时冲 75–85 分完全现实！
           </p>
           <div class="hero-cta-row">
             <button type="button" class="btn btn-hero-main" id="hero-continue-btn">
@@ -464,11 +479,11 @@
               <p class="stage-sub">${esc(m.subtitle)}</p>
               <div class="stage-progress-row">
                 <div class="stage-bar"><div class="stage-bar-fill" style="width:${ms.pct}%"></div></div>
-                <span class="stage-count">${state.pace === '1day' ? `核心 ${ms.done}/${ms.totalScoped}` : `${ms.done}/${ms.totalAll}`} 单元${ms.fuzzy ? ` · 模糊 ${ms.fuzzy}` : ''}</span>
+                <span class="stage-count">${ms.totalScoped === 0 ? '⚪ 非本次划重点（可跳过）' : state.pace === '1day' ? `🎯 老师重点 ${ms.done}/${ms.totalScoped}` : state.pace === '3day' ? `🧠 理论财务 ${ms.done}/${ms.totalScoped}` : `${ms.done}/${ms.totalAll} 单元`}${ms.fuzzy ? ` · 模糊 ${ms.fuzzy}` : ''}</span>
               </div>
               <div class="stage-actions">
-                <button type="button" class="btn btn-primary" data-open-mod="${m.id}">
-                  ${ms.done === 0 ? '开始本模块 →' : done ? '复盘本模块' : '继续本模块 →'}
+                <button type="button" class="btn ${ms.totalScoped === 0 ? 'btn-quiet' : 'btn-primary'}" data-open-mod="${m.id}">
+                  ${ms.totalScoped === 0 ? '查看兜底内容' : ms.done === 0 ? '开始本模块 →' : done ? '复盘本模块' : '继续本模块 →'}
                 </button>
                 <button type="button" class="btn btn-quiet" data-flash-mod="${m.id}">⚡ 闪卡自测</button>
               </div>
@@ -503,7 +518,8 @@
     `;
 
     root.querySelector('#hero-continue-btn').addEventListener('click', () => {
-      switchView('study', { studyId: nextId, moduleFilter: 0, studyFilter: state.pace === '1day' ? 'core' : 'all' });
+      const f = state.pace === '1day' ? 'core' : state.pace === '3day' ? 'theory' : 'all';
+      switchView('study', { studyId: nextId, moduleFilter: 0, studyFilter: f });
     });
     root.querySelector('#hero-lab-btn').addEventListener('click', () => switchView('lab', { labTab: 'pension' }));
     root.querySelector('#hero-cheat-btn').addEventListener('click', () => switchView('cheat'));
@@ -521,7 +537,9 @@
     root.querySelectorAll('[data-open-mod]').forEach(btn => {
       btn.addEventListener('click', () => {
         const mid = Number(btn.dataset.openMod);
-        switchView('study', { studyId: nextUnmasteredId(mid), moduleFilter: mid, studyFilter: state.pace === '1day' ? 'core' : 'all' });
+        const ms = st.modStats.get(mid);
+        const f = ms.totalScoped === 0 ? 'all' : state.pace === '1day' ? 'core' : state.pace === '3day' ? 'theory' : 'all';
+        switchView('study', { studyId: nextUnmasteredId(mid), moduleFilter: mid, studyFilter: f });
       });
     });
     root.querySelectorAll('[data-flash-mod]').forEach(btn => {
@@ -539,6 +557,7 @@
       list = list.filter(u => {
         const it = getItem(u.id);
         if (ui.studyFilter === 'core') return u.tier === 'core';
+        if (ui.studyFilter === 'theory') return Boolean(u.isTheoryFinance);
         if (ui.studyFilter === 'star') return it.star;
         return it.status === ui.studyFilter;
       });
@@ -659,8 +678,9 @@
                 </select>
                 <div class="filter-pills">
                   ${[
-                    ['all', '全部'],
-                    ['core', '🔥核心14单元'],
+                    ['all', '全部24'],
+                    ['core', '🎯老师重点16'],
+                    ['theory', '🧠理论财务7'],
                     ['unseen', '未学'],
                     ['fuzzy', '模糊'],
                     ['mastered', '已吃透'],
@@ -681,7 +701,7 @@
               <span class="num-badge">${esc(curU.code)}</span>
               <span class="tag-chip">${esc(curMod.code)} · ${esc(curMod.title)}</span>
               <span class="tag-chip">约 ${curU.minutes} 分钟</span>
-              ${curU.tier === 'core' ? '<span class="tag-chip is-must">🔥 1天保底核心</span>' : '<span class="tag-chip is-high">✦ 2–3天提分扩展</span>'}
+              ${curU.isTheoryFinance ? '<span class="tag-chip is-must">🧠 老师点名·理论/财务重中之重</span>' : curU.tier === 'core' ? '<span class="tag-chip is-must">🎯 老师划重点</span>' : '<span class="tag-chip">⚪ 非划重点·兜底</span>'}
             </div>
             <div class="study-tool-btns">
               <button type="button" class="btn ${curRec.star ? 'btn-amber' : 'btn-quiet'}" id="btn-star">${curRec.star ? '★ 已标重点' : '☆ 标重点'}</button>
@@ -1619,6 +1639,8 @@
       pool = UNITS.filter(u => getItem(u.id).status === 'fuzzy');
     } else if (ui.flashPool === 'core') {
       pool = UNITS.filter(u => u.tier === 'core');
+    } else if (ui.flashPool === 'theory') {
+      pool = UNITS.filter(u => u.isTheoryFinance);
     } else if (ui.flashPool.startsWith('mod-')) {
       const mid = Number(ui.flashPool.split('-')[1]);
       pool = UNITS.filter(u => u.module === mid);
@@ -1637,9 +1659,10 @@
     const curU = curId ? BY_ID.get(curId) : null;
 
     const poolOptions = [
-      ['due', `当前节奏待攻克（未学+模糊）`],
+      ['due', `当前模式待攻克（未学+模糊）`],
+      ['core', `🎯 老师划重点（16 靶心单元）`],
+      ['theory', `🧠 理论 + 财务基础（7 单元速刷）`],
       ['fuzzy', `仅模糊待复盘`],
-      ['core', `🔥 核心保底 14 单元`],
       ['all', `全量 24 母单元`],
       ...MODULES.map(m => [`mod-${m.id}`, `${m.code} · ${m.title}`])
     ];
