@@ -47,13 +47,14 @@
         },
         prefs: { showSubqs: false, autoCloze: false, ...(parsed.prefs || {}) }
       };
-      if (!merged.focusSyncV3) {
+      if (!parsed.focusSyncV3) {
         merged.pace = '1day';
         merged.focusSyncV3 = true;
       }
-      if (!merged.uiCleanV4) {
+      if (!parsed.uiCleanV4) {
         merged.prefs.showSubqs = false;
         merged.uiCleanV4 = true;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch {}
       }
       return merged;
     } catch {
@@ -629,8 +630,8 @@
         <article class="surface study-canvas">
           <div class="doc-topbar">
             <div class="row-inline">
-              <button type="button" class="btn btn-ghost desktop-only" id="btn-focus-mode" title="快捷键 F 切换纯阅读专注模式" style="min-height:30px;padding:3px 9px;font-size:12.5px">
-                ${ui.focusMode ? '☰ 显示目录' : '◧ 专注阅读'}
+              <button type="button" class="btn btn-ghost desktop-only" id="btn-focus-mode" title="快捷键 F 切换专注阅读模式" style="min-height:30px;padding:3px 9px;font-size:12.5px">
+                ${ui.focusMode ? '显示目录' : '专注阅读'}
               </button>
               <span class="badge badge-code">${esc(curU.code)}</span>
               <span class="muted" style="font-size:13px">${esc(curMod.code)} · ${esc(curMod.title)}</span>
