@@ -42,13 +42,13 @@ function mergeStates(left, right) {
       updatedAt: Math.max(num(a.updatedAt), num(b.updatedAt))
     };
   }
-  const labs = Object.create(null);
-  for (const src of [obj(left.labs), obj(right.labs)]) {
-    for (const [k, v] of Object.entries(src)) {
-      labs[k] = Boolean(labs[k] || v);
-    }
-  }
+  const labs = {
+    pensionLevels: Array.from(new Set([...(Array.isArray(obj(left.labs).pensionLevels) ? obj(left.labs).pensionLevels : []), ...(Array.isArray(obj(right.labs).pensionLevels) ? obj(right.labs).pensionLevels : [])])),
+    medicalLevels: Array.from(new Set([...(Array.isArray(obj(left.labs).medicalLevels) ? obj(left.labs).medicalLevels : []), ...(Array.isArray(obj(right.labs).medicalLevels) ? obj(right.labs).medicalLevels : [])])),
+    aaron: Boolean(obj(left.labs).aaron || obj(right.labs).aaron)
+  };
   return {
+    pace: right.pace || left.pace || '2day',
     progress,
     labs,
     prefs: num(right.prefsAt) >= num(left.prefsAt) ? obj(right.prefs) : obj(left.prefs),
